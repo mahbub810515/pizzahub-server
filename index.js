@@ -1,7 +1,7 @@
 import 'dotenv/config';
 import express from "express";
 import cors from "cors";
-import { connectDB } from './config/db';
+import { connectDB } from './config/db.js';
 
 
 const port = process.env.PORT 
@@ -18,8 +18,8 @@ app.use(
 
 
 const db = await connectDB();
-const userCollection= db.createCollection("user");
-const menuItems= db.createCollection("menuItems");
+const userCollection= db.collection("user");
+const menuItemsCollection= db.collection("menuItem");
 
 //http://localhost:5000/ home route for the app
 app.get("/", (req, res) => {
@@ -32,6 +32,13 @@ app.get("/users", async (req, res) => {
   const result = await cursor.toArray()
   res.send(result)
 })
+//http://localhost:5000/menuItems route for gettig all menuItems
+app.get("/menuItems", async (req, res) => {
+  const cursor = menuItemsCollection.find({});
+  const result = await cursor.toArray()
+  res.send(result)
+})
+
 //http://localhost:5000/menuItems route for post menuItems
 
 app.post("/menuItems", async (req, res) => {
@@ -46,7 +53,7 @@ app.post("/menuItems", async (req, res) => {
       });
     }
 
-    const result = await menuItems.insertOne({
+    const result = await menuItemsCollection.insertOne({
       ...menuItem,
       price: Number(menuItem.price),
       createdAt: new Date(),
