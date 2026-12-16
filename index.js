@@ -109,6 +109,74 @@ app.post("/order", async (req, res) => {
   }
 });
 
+//http://localhost:5000/order/:id route for cancelling a pending order
+app.patch("/order/:id", async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { customerId, status } = req.body ?? {};
+
+    if (!ObjectId.isValid(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid order id",
+      });
+    }
+
+    if (!customerId || status !== "cancelled") {
+      return res.status(400).json({
+        success: false,
+        message: "customerId and cancelled status are required",
+      });
+    }
+
+    const orderId = new ObjectId(id);
+    const order = await orderCollection.findOne({ _id: orderId });
+
+    if (!order) {
+      return res.status(404).json({
+        success: false,
+        message: "Order not found",
+      });
+    }
+
+    if (order.customerId !== customerId) {
+      return res.status(403).json({
+        success: false,
+        message: "You cannot modify another customer's order",
+      });
+    }
+
+    if (order.status !== "pending") {
+      return res.status(400).json({
+        success: false,
+        message: "Only pending orders can be cancelled",
+      });
+    }
+
+    const result = await orderCollection.updateOne(
+      { _id: orderId, customerId, status: "pending" },
+      { $set: { status: "cancelled", updatedAt: new Date() } }
+    );
+
+    if (result.matchedCount === 0) {
+      return res.status(409).json({
+        success: false,
+        message: "Order could not be cancelled",
+      });
+    }
+
+    res.json({
+      success: true,
+      message: "Order cancelled successfully",
+      data: result,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+});
 
 app.listen(port,()=>{
     console.log(`server started successfully at port: ${port}`);
