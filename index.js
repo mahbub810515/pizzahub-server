@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import express from "express";
 import cors from "cors";
+import { ObjectId } from "mongodb";
 import { connectDB } from './config/db.js';
 
 
@@ -20,6 +21,7 @@ app.use(
 const db = await connectDB();
 const userCollection= db.collection("user");
 const menuItemsCollection= db.collection("menuItem");
+const orderCollection= db.collection("order");
 
 //http://localhost:5000/ home route for the app
 app.get("/", (req, res) => {
@@ -32,6 +34,7 @@ app.get("/users", async (req, res) => {
   const result = await cursor.toArray()
   res.send(result)
 })
+
 //http://localhost:5000/menuItems route for gettig all menuItems
 app.get("/menuItems", async (req, res) => {
   const cursor = menuItemsCollection.find({});
@@ -40,7 +43,6 @@ app.get("/menuItems", async (req, res) => {
 })
 
 //http://localhost:5000/menuItems route for post menuItems
-
 app.post("/menuItems", async (req, res) => {
   try {
     const menuItem = req.body;
@@ -72,7 +74,22 @@ app.post("/menuItems", async (req, res) => {
   }
 });
 
+//http://localhost:5000/order route for getting all orders
+app.get("/order", async (req, res) => {
+  try {
+    const cursor = orderCollection.find({});
+    const result = await cursor.toArray();
+    res.send(result);
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+});
+
 
 app.listen(port,()=>{
     console.log(`server started successfully at port: ${port}`);
 })
+export default app
