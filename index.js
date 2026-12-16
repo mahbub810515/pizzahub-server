@@ -88,6 +88,27 @@ app.get("/order", async (req, res) => {
   }
 });
 
+//http://localhost:5000/order route for creating an order
+app.post("/order", async (req, res) => {
+  try {
+    const orderData = req.body;
+    // Basic validation
+    console.log("orderData:", orderData)
+    const result = await orderCollection.insertOne({...orderData});
+
+    res.status(201).json({
+      success: true,
+      message: "order added successfully",
+      data: result,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+});
+
 
 app.listen(port,()=>{
     console.log(`server started successfully at port: ${port}`);
